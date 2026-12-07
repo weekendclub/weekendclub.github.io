@@ -143,6 +143,12 @@ function renderArticle(r, all){
         '<button type="button" class="tt-toggle" id="ttToggle" aria-pressed="false">⏸ 回転を止める</button>' +
         '<span class="tt-note">33 1/3 RPM ・ Now Playing</span></div>' +
 
+      '<div style="margin:0 0 34px">' +
+        '<button type="button" class="btn" id="listenBtn">▶ この盤を試聴する</button>' +
+        '<p class="listen-status" id="listenStatus">Apple Music の公式プレビュー（約30秒）で試聴できます。配信で見つかった近いアルバムから自動で探すため、盤そのものの音源とは異なる場合があります。</p>' +
+        '<div id="tracklist"></div>' +
+      '</div>' +
+
       '<div class="art-grid">' +
         '<div class="art-body">' +
           '<h2>解説</h2>' + paras +
@@ -190,6 +196,68 @@ function renderArticle(r, all){
       } else { done(); }
     });
   }
+  /* 試聴：この盤のプレビューを探して再生し、収録曲リストを出す */
+  var listenBtn = document.getElementById("listenBtn");
+  var listenStatus = document.getElementById("listenStatus");
+  var postTracks = [];
+  function fmtDur(ms){
+    if(!ms) return "";
+    var s = Math.round(ms / 1000);
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+  function renderTracklist(tracks){
+    var lu = listenUrls(r);
+    var rows = tracks.map(function(t, i){
+      return '<button type="button" class="tl-row" data-track="'+i+'">' +
+        '<span class="tl-no">'+(i + 1)+'</span>' +
+        '<span class="tl-name">'+escHtml(t.trackName)+'<small>'+escHtml(t.artistName)+'</small></span>' +
+        '<span class="tl-dur">'+fmtDur(t.millis)+'</span>' +
+        '<span class="tl-play">▶</span></button>';
+    }).join("");
+    document.getElementById("tracklist").innerHTML =
+      '<div class="tracklist"><h3><span>試聴 ─ '+escHtml(tracks[0].collectionName || r.title)+'</span>' +
+      '<a href="'+lu.apple+'" target="_blank" rel="noopener">Apple Musicでアルバムを開く ↗</a></h3>' + rows + '</div>';
+    Array.prototype.forEach.call(document.querySelectorAll(".tl-row"), function(row){
+      row.addEventListener("click", function(){
+        var i = Number(row.getAttribute("data-track"));
+        if(playerState.record && playerState.record.id === r.id && playerState.tracks === postTracks){
+          playTrackAt(i);
+        } else {
+          playerState.record = r;
+          playerState.tracks = postTracks;
+          ensurePlayer();
+          document.getElementById("miniPlayer").hidden = false;
+          document.body.classList.add("has-player");
+          playTrackAt(i);
+        }
+      });
+    });
+  }
+  window.onPreviewTracksLoaded = function(rec, tracks){
+    if(rec.id !== r.id) return;
+    postTracks = tracks;
+    renderTracklist(tracks);
+    listenBtn.textContent = "▶ 試聴中（下のプレイヤーで操作できます）";
+  };
+  window.onPreviewTrackChange = function(rec, idx){
+    if(!rec || rec.id !== r.id) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".tl-row"), function(row, i){
+      row.classList.toggle("playing", i === idx);
+    });
+  };
+  window.onPreviewNotFound = function(rec){
+    if(rec.id !== r.id) return;
+    listenBtn.textContent = "▶ この盤を試聴する";
+    listenBtn.classList.remove("loading");
+  };
+  if(listenBtn){
+    listenBtn.addEventListener("click", function(){
+      listenBtn.classList.add("loading");
+      listenBtn.textContent = "試聴を探しています…";
+      playRecordPreview(r, listenStatus);
+    });
+  }
+
   /* ターンテーブルの回転トグル */
   var ttToggle = document.getElementById("ttToggle");
   var ttDisc = document.getElementById("ttDisc");

@@ -134,6 +134,222 @@ function renderFooter(){
     '</div>';
 }
 
+/* ============================================================
+   試聴プレイヤー（Apple の iTunes Search API の公式プレビューを利用）
+   - レコードを選ぶと、その盤に一番近いアルバムを探して
+     収録曲の約30秒プレビューを画面下のプレイヤーで再生する
+   - 見つからない盤は、YouTube / Spotify / Apple Music の
+     検索リンクにフォールバックする（listenUrls）
+   - 音源そのものは Apple のサーバーから配信される公式プレビューで、
+     このサイトには音源ファイルを置かない
+   ============================================================ */
+function normStr(s){
+  return String(s || "").toLowerCase()
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[\s　・:：/／\-—―_.,'"“”‘’()（）\[\]「」『』①-⑩]/g, "");
+}
+function strSimilarity(a, b){
+  a = normStr(a); b = normStr(b);
+  if(!a || !b) return 0;
+  if(a === b) return 1;
+  if(a.indexOf(b) !== -1 || b.indexOf(a) !== -1) return 0.85;
+  var hits = 0;
+  for(var i = 0; i < a.length - 1; i++){
+    if(b.indexOf(a.substr(i, 2)) !== -1) hits++;
+  }
+  return a.length > 1 ? hits / (a.length - 1) : 0;
+}
+function listenUrls(r){
+  var q = encodeURIComponent((r.artist || "") + " " + (r.title || ""));
+  return {
+    youtube: "https://www.youtube.com/results?search_query=" + q,
+    spotify: "https://open.spotify.com/search/" + q,
+    apple: "https://music.apple.com/jp/search?term=" + q
+  };
+}
+
+var previewCache = {};
+function searchPreviews(r, cb){
+  if(previewCache[r.id]){ cb(previewCache[r.id]); return; }
+  var queries = [];
+  var q1 = ((r.artist || "") + " " + (r.title || "")).trim();
+  if(q1) queries.push(q1);
+  var q2 = ((r.artistJa || "") + " " + (r.title || "")).trim();
+  if(q2 && q2 !== q1) queries.push(q2);
+  if(r.artist) queries.push(r.artist);
+  if(r.artistJa && r.artistJa !== r.artist) queries.push(r.artistJa);
+
+  function tryQuery(i){
+    if(i >= queries.length){ previewCache[r.id] = []; cb([]); return; }
+    var url = "https://itunes.apple.com/search?media=music&entity=song&country=JP&limit=25&term=" +
+      encodeURIComponent(queries[i]);
+    fetch(url)
+      .then(function(res){ if(!res.ok) throw 0; return res.json(); })
+      .then(function(d){
+        var tracks = pickAlbumTracks(r, (d && d.results) || []);
+        if(tracks.length){ previewCache[r.id] = tracks; cb(tracks); }
+        else tryQuery(i + 1);
+      })
+      .catch(function(){ tryQuery(i + 1); });
+  }
+  tryQuery(0);
+}
+
+/* 検索結果から、その盤に一番近いアルバムの収録曲プレビューをまとめる */
+function pickAlbumTracks(r, results){
+  var songs = results.filter(function(t){ return t && t.previewUrl && t.collectionId; });
+  if(!songs.length) return [];
+  var byAlbum = {};
+  songs.forEach(function(t){
+    (byAlbum[t.collectionId] = byAlbum[t.collectionId] || []).push(t);
+  });
+  var best = null, bestScore = -1;
+  Object.keys(byAlbum).forEach(function(cid){
+    var ts = byAlbum[cid];
+    var t0 = ts[0];
+    var score =
+      strSimilarity(t0.collectionName, r.title) * 2 +
+      Math.max(strSimilarity(t0.artistName, r.artist), strSimilarity(t0.artistName, r.artistJa)) * 1.5 +
+      Math.min(ts.length, 8) / 8 * 0.3;
+    if(score > bestScore){ bestScore = score; best = ts; }
+  });
+  if(!best || bestScore < 0.55) return [];
+  return best.slice().sort(function(a, b){
+    return (a.discNumber || 1) - (b.discNumber || 1) || (a.trackNumber || 0) - (b.trackNumber || 0);
+  }).map(function(t){
+    return {
+      trackName: t.trackName,
+      artistName: t.artistName,
+      collectionName: t.collectionName,
+      previewUrl: t.previewUrl,
+      trackViewUrl: t.trackViewUrl,
+      artwork: t.artworkUrl100 ? t.artworkUrl100.replace("100x100bb.jpg", "200x200bb.jpg") : "",
+      millis: t.trackTimeMillis || 0
+    };
+  });
+}
+
+/* ---------- 画面下のミニプレイヤー ---------- */
+var playerState = { record: null, tracks: [], idx: 0, audio: null };
+
+function ensurePlayer(){
+  if(document.getElementById("miniPlayer")) return;
+  var wrap = document.createElement("div");
+  wrap.id = "miniPlayer";
+  wrap.className = "mini-player";
+  wrap.hidden = true;
+  wrap.innerHTML =
+    '<div class="mp-disc" id="mpDisc"><span id="mpInitial">♪</span></div>' +
+    '<div class="mp-main">' +
+      '<div class="mp-title" id="mpTitle">—</div>' +
+      '<div class="mp-sub" id="mpSub">—</div>' +
+      '<div class="mp-bar" id="mpBar" role="slider" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span id="mpFill"></span></div>' +
+    '</div>' +
+    '<div class="mp-btns">' +
+      '<button type="button" id="mpPrev" aria-label="前の曲">⏮</button>' +
+      '<button type="button" id="mpPlay" class="mp-play" aria-label="再生・一時停止">▶</button>' +
+      '<button type="button" id="mpNext" aria-label="次の曲">⏭</button>' +
+    '</div>' +
+    '<a class="mp-open" id="mpOpen" href="#" target="_blank" rel="noopener">Apple Music ↗</a>' +
+    '<button type="button" class="mp-close" id="mpClose" aria-label="プレイヤーを閉じる">×</button>' +
+    '<audio id="mpAudio" preload="none"></audio>';
+  document.body.appendChild(wrap);
+
+  var audio = wrap.querySelector("#mpAudio");
+  playerState.audio = audio;
+  audio.addEventListener("timeupdate", function(){
+    if(!audio.duration) return;
+    var pct = (audio.currentTime / audio.duration) * 100;
+    document.getElementById("mpFill").style.width = pct + "%";
+    document.getElementById("mpBar").setAttribute("aria-valuenow", Math.round(pct));
+  });
+  audio.addEventListener("play", function(){
+    document.getElementById("mpPlay").textContent = "⏸";
+    document.getElementById("mpDisc").classList.add("spinning");
+  });
+  audio.addEventListener("pause", function(){
+    document.getElementById("mpPlay").textContent = "▶";
+    document.getElementById("mpDisc").classList.remove("spinning");
+  });
+  audio.addEventListener("ended", function(){
+    if(playerState.idx < playerState.tracks.length - 1) playTrackAt(playerState.idx + 1);
+  });
+  wrap.querySelector("#mpPlay").addEventListener("click", function(){
+    if(audio.paused) audio.play(); else audio.pause();
+  });
+  wrap.querySelector("#mpPrev").addEventListener("click", function(){
+    if(playerState.idx > 0) playTrackAt(playerState.idx - 1);
+  });
+  wrap.querySelector("#mpNext").addEventListener("click", function(){
+    if(playerState.idx < playerState.tracks.length - 1) playTrackAt(playerState.idx + 1);
+  });
+  wrap.querySelector("#mpClose").addEventListener("click", function(){
+    audio.pause();
+    wrap.hidden = true;
+    document.body.classList.remove("has-player");
+  });
+  wrap.querySelector("#mpBar").addEventListener("click", function(e){
+    if(!audio.duration) return;
+    var rect = this.getBoundingClientRect();
+    audio.currentTime = audio.duration * ((e.clientX - rect.left) / rect.width);
+  });
+}
+
+function playTrackAt(idx){
+  var st = playerState;
+  var t = st.tracks[idx];
+  if(!t || !st.audio) return;
+  st.idx = idx;
+  st.audio.src = t.previewUrl;
+  st.audio.play();
+  document.getElementById("mpTitle").textContent = t.trackName;
+  document.getElementById("mpSub").textContent =
+    (st.record ? st.record.title + " ─ " : "") + t.artistName +
+    " ・ 試聴プレビュー（約30秒） " + (idx + 1) + " / " + st.tracks.length;
+  document.getElementById("mpOpen").href = t.trackViewUrl || "#";
+  var disc = document.getElementById("mpDisc");
+  if(t.artwork){
+    disc.style.backgroundImage = "url(" + t.artwork + ")";
+    document.getElementById("mpInitial").style.visibility = "hidden";
+  } else {
+    disc.style.backgroundImage = "";
+    document.getElementById("mpInitial").style.visibility = "";
+    document.getElementById("mpInitial").textContent = st.record ? initial(st.record.artist) : "♪";
+  }
+  if(window.onPreviewTrackChange) window.onPreviewTrackChange(st.record, idx);
+}
+
+/* レコードを選んで試聴を開始する。状態表示は statusEl（任意）に書き出す */
+function playRecordPreview(r, statusEl){
+  ensurePlayer();
+  var wrap = document.getElementById("miniPlayer");
+  wrap.hidden = false;
+  document.body.classList.add("has-player");
+  document.getElementById("mpTitle").textContent = "試聴を探しています…";
+  document.getElementById("mpSub").textContent = r.title + " ─ " + r.artist;
+  if(statusEl) statusEl.textContent = "試聴を探しています…";
+  searchPreviews(r, function(tracks){
+    if(!tracks.length){
+      document.getElementById("mpTitle").textContent = "この盤の試聴は見つかりませんでした";
+      var lu = listenUrls(r);
+      document.getElementById("mpSub").innerHTML =
+        '<a href="'+lu.youtube+'" target="_blank" rel="noopener">YouTubeで探す</a> ・ ' +
+        '<a href="'+lu.spotify+'" target="_blank" rel="noopener">Spotifyで探す</a> ・ ' +
+        '<a href="'+lu.apple+'" target="_blank" rel="noopener">Apple Musicで探す</a>';
+      if(statusEl) statusEl.innerHTML = "公式プレビューは見つかりませんでした。" +
+        ' <a href="'+lu.youtube+'" target="_blank" rel="noopener">YouTubeで探す</a> ／ ' +
+        '<a href="'+lu.spotify+'" target="_blank" rel="noopener">Spotifyで探す</a>';
+      if(window.onPreviewNotFound) window.onPreviewNotFound(r);
+      return;
+    }
+    playerState.record = r;
+    playerState.tracks = tracks;
+    if(statusEl) statusEl.textContent = "";
+    playTrackAt(0);
+    if(window.onPreviewTracksLoaded) window.onPreviewTracksLoaded(r, tracks);
+  });
+}
+
 /* 共有ボタン用URL生成 */
 function shareUrls(title, url){
   var t = encodeURIComponent(title);
