@@ -564,6 +564,16 @@ a.gcard:hover{transform:translateY(-4px); border-color: color-mix(in srgb, var(-
 }
 .tt-toggle:hover{color:var(--gold); border-color:var(--gold-dim);}
 
+/* ---------- おすすめページ ---------- */
+.rec-group{ padding:34px 0 6px; border-bottom:1px solid var(--line); }
+.rec-group:last-child{ border-bottom:none; }
+.rec-group-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  margin-bottom:22px;
+}
+.rec-group-head h2{ font-size:clamp(19px, 2.6vw, 25px); margin:0; line-height:1.5; }
+.rec-group-head a{ font-size:13px; font-weight:700; white-space:nowrap; }
+
 /* ---------- 試聴プレイヤー ---------- */
 button.btn{font-family:inherit; cursor:pointer; background:none;}
 .listen-btn{

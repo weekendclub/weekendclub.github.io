@@ -11,6 +11,7 @@ var SITE = {
   description: "買ったレコードを一枚ずつ、どこで・いくらで手に入れたかまで含めて記録していく音楽ブログ。ロックもジャズも歌謡曲もクラシックも、針を落として、確かめて、言葉にします。",
   nav: [
     {label: "すべての記事", url: "index.html"},
+    {label: "おすすめ", url: "recommend.html"},
     {label: "音楽入門", url: "guides.html"},
     {label: "レコード店から探す", url: "shops.html"},
     {label: "About", url: "about.html"}
@@ -183,8 +184,11 @@ function searchPreviews(r, cb){
     if(i >= queries.length){ previewCache[r.id] = []; cb([]); return; }
     var url = "https://itunes.apple.com/search?media=music&entity=song&country=JP&limit=25&term=" +
       encodeURIComponent(queries[i]);
-    fetch(url)
-      .then(function(res){ if(!res.ok) throw 0; return res.json(); })
+    /* 応答が12秒以上返らなければ、その検索は諦めて次へ進む（固まらせない） */
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+    fetch(url, ctrl ? {signal: ctrl.signal} : undefined)
+      .then(function(res){ if(timer) clearTimeout(timer); if(!res.ok) throw 0; return res.json(); })
       .then(function(d){
         var tracks = pickAlbumTracks(r, (d && d.results) || []);
         if(tracks.length){ previewCache[r.id] = tracks; cb(tracks); }
@@ -321,7 +325,13 @@ function playTrackAt(idx){
 
 /* レコードを選んで試聴を開始する。状態表示は statusEl（任意）に書き出す */
 function playRecordPreview(r, statusEl){
-  ensurePlayer();
+  try {
+    ensurePlayer();
+  } catch(e) {
+    if(statusEl) statusEl.textContent = "プレイヤーを開けませんでした。ページを再読み込みしてお試しください。";
+    if(window.onPreviewNotFound) window.onPreviewNotFound(r);
+    return;
+  }
   var wrap = document.getElementById("miniPlayer");
   wrap.hidden = false;
   document.body.classList.add("has-player");
