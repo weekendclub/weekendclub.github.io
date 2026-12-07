@@ -4,13 +4,19 @@
 renderNav("post.html");
 renderFooter();
 
-/* 読み進み具合のバー */
+/* 読み進み具合のバー（スクロールは passive で、描画は rAF にまとめる） */
+var ticking = false;
 window.addEventListener("scroll", function(){
-  var h = document.documentElement;
-  var max = h.scrollHeight - h.clientHeight;
-  var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
-  document.getElementById("progress").style.width = p + "%";
-});
+  if(ticking) return;
+  ticking = true;
+  requestAnimationFrame(function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    document.getElementById("progress").style.width = p + "%";
+    ticking = false;
+  });
+}, {passive: true});
 
 function relatedCardHtml(r){
   var url = "post.html?id=" + encodeURIComponent(r.id);
@@ -28,6 +34,8 @@ function relatedCardHtml(r){
 
 function renderArticle(r, all){
   document.title = r.title + "／" + r.artist + "｜レコード棚";
+  var titleEl = document.getElementById("metaTitle");
+  if(titleEl) titleEl.textContent = document.title;
   var desc = r.highlight || (r.description || "").slice(0, 90);
   document.getElementById("metaDesc").setAttribute("content", desc);
   document.getElementById("ogTitleTag").setAttribute("content", r.title + "／" + r.artist);
@@ -52,7 +60,14 @@ function renderArticle(r, all){
     "inLanguage": "ja",
     "mainEntityOfPage": canonicalUrl,
     "author": {"@type": "Person", "name": "weekendclub"},
-    "publisher": {"@type": "Organization", "name": "レコード棚（weekendclub）"}
+    "publisher": {"@type": "Organization", "name": "レコード棚（weekendclub）"},
+    "about": {
+      "@type": "MusicAlbum",
+      "name": r.title,
+      "byArtist": {"@type": "MusicGroup", "name": r.artist},
+      "datePublished": r.year ? String(r.year) : undefined,
+      "genre": r.genre || undefined
+    }
   });
   document.head.appendChild(ld);
 
@@ -72,7 +87,7 @@ function renderArticle(r, all){
   }).join("");
 
   var purchaseRows =
-    '<dt>購入店</dt><dd>'+ (r.shop ? escHtml(r.shop) + (r.shopArea?"（"+escHtml(r.shopArea)+"）":"") : "未記入") +'</dd>' +
+    '<dt>購入店</dt><dd>'+ (r.shop ? '<a href="shops.html">'+escHtml(r.shop)+'</a>' + (r.shopArea?"（"+escHtml(r.shopArea)+"）":"") : "未記入") +'</dd>' +
     '<dt>購入価格</dt><dd class="price">'+ (typeof r.price === "number" ? yen(r.price) : "未記入") +'</dd>' +
     (r.purchaseDate ? '<dt>購入日</dt><dd>'+escHtml(r.purchaseDate)+'</dd>' : "");
 
@@ -97,10 +112,20 @@ function renderArticle(r, all){
       '<span class="ttl">'+arrow[0]+escHtml(rec.title)+arrow[1]+'</span></a>';
   }
 
-  var related = all.filter(function(o){ return o.id !== r.id && o.genre === r.genre; }).slice(0,3);
-  if(!related.length){
-    related = all.filter(function(o){ return o.id !== r.id; }).slice(0,3);
+  /* 関連：同じ細ジャンル → 同じ大分類 → 同じ店、の順に優先し、新しい盤から出す */
+  var feedAll = all.slice().reverse();
+  var seen = {};
+  var related = [];
+  function pickRelated(pred){
+    feedAll.forEach(function(o){
+      if(related.length >= 3 || o.id === r.id || seen[o.id]) return;
+      if(pred(o)){ seen[o.id] = 1; related.push(o); }
+    });
   }
+  pickRelated(function(o){ return o.genre === r.genre; });
+  pickRelated(function(o){ return broadGenre(o.genre) === broadGenre(r.genre); });
+  pickRelated(function(o){ return r.shop && o.shop === r.shop; });
+  pickRelated(function(){ return true; });
 
   document.getElementById("articleRoot").innerHTML =
     '<article data-theme="'+escHtml(r.theme)+'">' +
@@ -114,7 +139,8 @@ function renderArticle(r, all){
         (r.highlight ? '<p class="art-lede">'+escHtml(r.highlight)+'</p>' : '') +
       '</div>' +
 
-      '<div class="turntable"><div class="tt-disc"><div class="tt-label">'+escHtml(initial(r.artist))+'</div></div>' +
+      '<div class="turntable"><div class="tt-disc" id="ttDisc"><div class="tt-label">'+escHtml(initial(r.artist))+'</div></div>' +
+        '<button type="button" class="tt-toggle" id="ttToggle" aria-pressed="false">⏸ 回転を止める</button>' +
         '<span class="tt-note">33 1/3 RPM ・ Now Playing</span></div>' +
 
       '<div class="art-grid">' +
@@ -131,6 +157,7 @@ function renderArticle(r, all){
           '<div class="share">' +
             '<a href="'+escHtml(share.x)+'" target="_blank" rel="noopener">Xでシェア</a>' +
             '<a href="'+escHtml(share.line)+'" target="_blank" rel="noopener">LINEで送る</a>' +
+            '<button type="button" id="copyLink">リンクをコピー</button>' +
           '</div>' +
         '</aside>' +
       '</div>' +
@@ -149,26 +176,30 @@ function renderArticle(r, all){
       '</div></section>'
     ) : "");
 
-  injectJsonLd(r, pageUrl);
-}
-
-function injectJsonLd(r, pageUrl){
-  var ld = {
-    "@context": "https://schema.org",
-    "@type": "Review",
-    "itemReviewed": {
-      "@type": "MusicAlbum",
-      "name": r.title,
-      "byArtist": r.artist,
-      "datePublished": r.year ? String(r.year) : undefined
-    },
-    "reviewBody": r.description,
-    "url": pageUrl
-  };
-  var s = document.createElement("script");
-  s.type = "application/ld+json";
-  s.textContent = JSON.stringify(ld);
-  document.head.appendChild(s);
+  /* リンクコピー */
+  var copyBtn = document.getElementById("copyLink");
+  if(copyBtn){
+    copyBtn.addEventListener("click", function(){
+      function done(){
+        copyBtn.textContent = "コピーしました ✓";
+        copyBtn.classList.add("copied");
+        setTimeout(function(){ copyBtn.textContent = "リンクをコピー"; copyBtn.classList.remove("copied"); }, 2200);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(pageUrl).then(done, done);
+      } else { done(); }
+    });
+  }
+  /* ターンテーブルの回転トグル */
+  var ttToggle = document.getElementById("ttToggle");
+  var ttDisc = document.getElementById("ttDisc");
+  if(ttToggle && ttDisc){
+    ttToggle.addEventListener("click", function(){
+      var paused = ttDisc.classList.toggle("paused");
+      ttToggle.setAttribute("aria-pressed", paused ? "true" : "false");
+      ttToggle.textContent = paused ? "▶ 回転させる" : "⏸ 回転を止める";
+    });
+  }
 }
 
 function renderNotFound(){

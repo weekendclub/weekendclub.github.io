@@ -10,8 +10,8 @@
   --line: #372c1f;
   --line2: #4a3c2a;
   --ink: #f5edda;
-  --ink2: #c6b69c;
-  --ink3: #91816a;
+  --ink2: #cdbda3;
+  --ink3: #ab9878;
   --gold: #d8a752;
   --gold-dim: #96742f;
   --accent: var(--gold);
@@ -49,6 +49,24 @@ h1,h2,h3{font-family:var(--serif); font-weight:700; letter-spacing:.02em;}
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px;}
 
 ::selection{background: var(--gold); color: var(--bg);}
+
+/* ---------- アクセシビリティ基盤 ---------- */
+.skip{
+  position:absolute; left:16px; top:-60px; z-index:100;
+  background:var(--gold); color:var(--bg); font-weight:700; font-size:13px;
+  padding:10px 18px; border-radius:0 0 10px 10px; transition:top .15s;
+}
+.skip:focus{top:0;}
+:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius:4px;}
+.sr-only{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *, *::before, *::after{animation-duration:.01ms !important; transition-duration:.01ms !important;}
+  .pc:hover, a.gcard:hover{transform:none;}
+}
 
 /* ---------- ナビ ---------- */
 #site-nav{
@@ -358,7 +376,7 @@ a:hover > .cover .sleeve, .cover:hover .sleeve{transform: translateX(-2.5%);}
 .about h1{font-size:34px; margin-bottom:20px;}
 .about p{font-size:15.5px; color:var(--ink); line-height:2.1;}
 .about .box{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:26px; margin:30px 0;}
-.about .box h3{margin-top:0;}
+.about .box h3, .about .box .box-title{margin-top:0; font-size:17px;}
 .about code{background:var(--bg2); padding:2px 7px; border-radius:6px; color:var(--gold); font-size:.9em;}
 
 /* ---------- 音楽入門シリーズ ---------- */
@@ -462,6 +480,100 @@ a.gcard:hover{transform:translateY(-4px); border-color: color-mix(in srgb, var(-
 .foot-inner nav a:hover{color:var(--gold);}
 .foot-note{color:var(--ink3); font-size:11.5px; margin:6px 0 0; border-top:1px dashed var(--line); padding-top:16px;}
 
+/* ---------- ヒーローのアクションと棚の構成 ---------- */
+.hero-actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:28px;}
+.btn-ghost{background:transparent; cursor:pointer; font-family:inherit;}
+.btn-ghost:hover{background:var(--gold); color:var(--bg);}
+.genrebar{margin-top:26px;}
+.genrebar-track{
+  display:flex; height:10px; border-radius:999px; overflow:hidden;
+  border:1px solid var(--line); background:var(--bg2);
+}
+.genrebar-track span{display:block; height:100%; background:var(--accent); min-width:3px;}
+.genrebar-legend{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:10px; font-size:11.5px; color:var(--ink3);}
+.genrebar-legend button{
+  background:none; border:none; padding:2px 0; cursor:pointer; font:inherit; color:inherit;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.genrebar-legend button:hover{color:var(--ink);}
+.genrebar-legend .dotty{width:9px; height:9px; border-radius:50%; background:var(--accent); flex:none;}
+.genrebar-legend b{color:var(--ink2); font-weight:700;}
+
+/* ---------- ジャンルチップと結果表示 ---------- */
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:38px 0 0;}
+.chip{
+  font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  color:var(--ink2); background:var(--bg2); border:1px solid var(--line);
+  padding:8px 16px; border-radius:999px; transition:border-color .15s, color .15s, background .15s;
+}
+.chip:hover{color:var(--ink); border-color:var(--line2);}
+.chip[aria-pressed="true"]{
+  color:var(--bg); background:var(--accent); border-color:var(--accent);
+}
+.chip .n{font-weight:500; opacity:.75; margin-left:4px;}
+.result-row{
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  margin:18px 0 0;
+}
+.result-count{font-size:12.5px; color:var(--ink3); margin:0; letter-spacing:.05em;}
+.clear-btn{
+  font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  background:none; border:1px solid var(--line2); color:var(--ink2);
+  padding:7px 16px; border-radius:999px;
+}
+.clear-btn:hover{color:var(--gold); border-color:var(--gold-dim);}
+.controls{margin-top:20px;}
+.field{display:flex; flex-direction:column; gap:6px;}
+.field > span{font-size:11px; letter-spacing:.14em; color:var(--ink3); font-weight:700;}
+.field.grow{flex:1 1 240px;}
+.field select, .field input{width:100%;}
+.empty .clear-btn{margin-top:16px;}
+
+/* カード内の分類ピル */
+.pc-tags{display:flex; gap:6px; flex-wrap:wrap;}
+.pc-tags .pill{font-size:10.5px; padding:3px 10px;}
+
+/* 棚の締めのノート（旧・編集メモに代わる読者向け案内） */
+.shelf-note{
+  border-top:1px solid var(--line); padding:30px 0 58px;
+  display:flex; gap:16px; align-items:baseline; flex-wrap:wrap;
+}
+.shelf-note p{color:var(--ink2); font-size:13.5px; margin:0; max-width:640px; line-height:2;}
+.shelf-note a{font-weight:700; white-space:nowrap;}
+
+/* フッターの先頭へ戻る */
+.to-top{font-size:12.5px; color:var(--ink3); align-self:flex-start;}
+.to-top:hover{color:var(--gold);}
+
+/* 記事ページ：共有ボタン（コピーを含む） */
+.share button{
+  flex:1; text-align:center; padding:10px; border-radius:10px; font-size:12.5px; font-weight:700;
+  border:1px solid var(--line2); color:var(--ink2); background:none; cursor:pointer; font-family:inherit;
+  transition:border-color .15s, color .15s;
+}
+.share button:hover{border-color:var(--accent); color:var(--accent);}
+.share button.copied{border-color:var(--accent); color:var(--accent);}
+
+/* ターンテーブル：一時停止 */
+.tt-disc.paused{animation-play-state:paused;}
+.tt-toggle{
+  position:absolute; left:22px; bottom:16px; z-index:2;
+  font-family:inherit; font-size:11px; letter-spacing:.14em; font-weight:700; cursor:pointer;
+  background:rgba(16,13,10,.72); color:var(--ink2);
+  border:1px solid var(--line2); border-radius:999px; padding:7px 14px;
+}
+.tt-toggle:hover{color:var(--gold); border-color:var(--gold-dim);}
+
+/* ---------- 印刷（記事を紙で読む） ---------- */
+@media print{
+  body{background:#fff; color:#111;}
+  body::before{display:none;}
+  #site-nav, #site-footer, .progress, .share, .pn, .related, .turntable, .backlink, .breadcrumb{display:none !important;}
+  .art-body p, .guide p{color:#111;}
+  .spec{position:static; border-color:#ccc; background:#fff;}
+  .spec dd, .art-head h1{color:#111;}
+}
+
 /* ---------- レスポンシブ ---------- */
 @media (max-width: 860px){
   .hero-vertical{display:none;}
@@ -470,6 +582,12 @@ a.gcard:hover{transform:translateY(-4px); border-color: color-mix(in srgb, var(-
   .spec{position:static;}
 }
 @media (max-width: 560px){
+  .nav-inner{flex-wrap:nowrap; padding:12px 16px; gap:10px;}
+  .brand-text{font-size:15px;}
+  .brand-text small{display:none;}
+  .nav-links{flex-wrap:nowrap; overflow-x:auto; gap:16px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+  .nav-links::-webkit-scrollbar{display:none;}
+  .nav-links a{white-space:nowrap; font-size:13px;}
   .controls{flex-direction:column;}
   .controls input{flex:none;}
   .pn{grid-template-columns:1fr;}

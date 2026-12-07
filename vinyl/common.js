@@ -32,6 +32,21 @@ function qs(name){
   return new URLSearchParams(location.search).get(name);
 }
 
+/* 細かいジャンル表記を、棚を眺めるための大きな分類にまとめる。
+   例：「Classical / 室内楽」「Classical / ピアノ」→「クラシック」 */
+function broadGenre(genre){
+  var t = genreTheme(genre);
+  if(t === "classical") return "クラシック";
+  if(t === "jazz") return "ジャズ";
+  if(t === "citypop") return "J-POP／シティ・ポップ";
+  if(t === "soul") return "ソウル／ファンク";
+  if(t === "rock"){
+    return String(genre || "").indexOf("J-") === 0 ? "J-ROCK" : "ロック";
+  }
+  return "その他";
+}
+var BROAD_GENRES = ["クラシック", "ジャズ", "ロック", "J-ROCK", "J-POP／シティ・ポップ", "ソウル／ファンク", "その他"];
+
 /* ジャンル文字列から見た目のテーマ（アクセントカラー）を判定 */
 function genreTheme(genre){
   var g = String(genre || "").toLowerCase();
@@ -97,10 +112,10 @@ function renderNav(activeUrl){
   if(!el) return;
   el.innerHTML =
     '<div class="wrap nav-inner">' +
-      '<a class="brand" href="index.html"><span class="brand-disc"></span>' +
+      '<a class="brand" href="index.html" aria-label="'+escHtml(SITE.name)+' トップへ"><span class="brand-disc" aria-hidden="true"></span>' +
         '<span class="brand-text">'+escHtml(SITE.name)+'<small>'+escHtml(SITE.nameEn)+'</small></span>' +
       '</a>' +
-      '<nav class="nav-links">'+links+'</nav>' +
+      '<nav class="nav-links" aria-label="サイト内メニュー">'+links+'</nav>' +
     '</div>';
 }
 
@@ -113,8 +128,9 @@ function renderFooter(){
         '<strong>'+escHtml(SITE.name)+'</strong>' +
         '<span>'+escHtml(SITE.tagline)+'</span>' +
       '</div>' +
-      '<nav>' + SITE.nav.map(function(n){ return '<a href="'+escHtml(n.url)+'">'+escHtml(n.label)+'</a>'; }).join("") + '<a href="privacy.html">プライバシーポリシー</a><a href="../index.html">weekendclub（ホーム）</a></nav>' +
+      '<nav aria-label="フッターメニュー">' + SITE.nav.map(function(n){ return '<a href="'+escHtml(n.url)+'">'+escHtml(n.label)+'</a>'; }).join("") + '<a href="privacy.html">プライバシーポリシー</a><a href="../index.html">weekendclub（ホーム）</a></nav>' +
       '<p class="foot-note">ここに載っているレコードは、すべて実際に店で手に取って買った盤です。</p>' +
+      '<a class="to-top" href="#site-nav">↑ ページの先頭へ戻る</a>' +
     '</div>';
 }
 

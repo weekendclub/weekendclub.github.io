@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>レコード棚｜買ったレコードを1枚ずつ解説する音楽ブログ</title>
 <meta name="description" content="買ったレコードを一枚ずつ、購入店・価格つきで記録していく音楽ブログ「レコード棚」。ロック、ジャズ、シティ・ポップ、クラシックまで、盤の背景をまじめに解説します。">
+<meta name="theme-color" content="#100d0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23100d0a'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23372c1f'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23d8a752'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23100d0a'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="レコード棚">
 <meta property="og:title" content="レコード棚｜買ったレコードを1枚ずつ解説する音楽ブログ">
@@ -21,6 +23,7 @@
 </head>
 <body>
 
+<a class="skip" href="#shelf">記事一覧へスキップ</a>
 <header id="site-nav"></header>
 
 <section class="hero">
@@ -30,40 +33,64 @@
       <h1>レコード棚</h1>
       <span class="en-sub">The Record Shelf</span>
       <p class="lede" id="heroLede"></p>
+      <div class="hero-actions">
+        <a class="btn" href="#shelf">棚を眺める</a>
+        <button type="button" class="btn btn-ghost" id="randomPick">今日の一枚を引く</button>
+      </div>
       <div class="stats">
         <div class="stat"><div class="num" id="statCount">—</div><div class="label">棚のレコード</div></div>
         <div class="stat"><div class="num" id="statSpent">—</div><div class="label">総購入額（判明分）</div></div>
+        <div class="stat"><div class="num" id="statAvg">—</div><div class="label">1枚あたり平均</div></div>
         <div class="stat"><div class="num" id="statShops">—</div><div class="label">巡ったレコード店</div></div>
       </div>
+      <div class="genrebar" id="genreBar" aria-label="ジャンル別の所蔵構成"></div>
     </div>
     <div class="hero-vertical" aria-hidden="true">
       <span class="vcol"><b>確</b><b>か</b><b>め</b><b>る</b><i>よ</i><i>う</i><i>に</i><i class="pn">。</i></span>
-      <span class="vcol"><i>一</i><i>枚</i><i>ず</i><i>つ</i><i class="pn">、</i></span>
+      <span class="vcol"><i>一</i><i>枚</i><i>ず</i><i>つ</i><i>、</i></span>
     </div>
   </div>
 </section>
 
-<section class="featured wrap" id="featured"></section>
+<section class="featured wrap" id="featured" aria-label="最新の一枚"></section>
 
-<main class="wrap">
+<main class="wrap" id="shelf">
+  <div class="chips" id="genreChips" role="group" aria-label="ジャンルで絞り込む"></div>
+
   <div class="controls">
-    <input type="search" id="search" placeholder="アーティスト・タイトル・レーベルで検索…">
-    <select id="genreFilter"><option value="">すべてのジャンル</option></select>
-    <select id="shopFilter"><option value="">すべての購入先</option></select>
-    <select id="sortBy">
-      <option value="added">新着順</option>
-      <option value="artist">アーティスト名順</option>
-      <option value="title">タイトル順</option>
-      <option value="priceHigh">価格が高い順</option>
-      <option value="priceLow">価格が安い順</option>
-    </select>
+    <label class="field grow"><span>検索</span>
+      <input type="search" id="search" placeholder="アーティスト・タイトル・レーベル・店名で検索…" autocomplete="off">
+    </label>
+    <label class="field"><span>ジャンル（詳細）</span>
+      <select id="genreFilter"><option value="">すべてのジャンル</option></select>
+    </label>
+    <label class="field"><span>購入先</span>
+      <select id="shopFilter"><option value="">すべての購入先</option></select>
+    </label>
+    <label class="field"><span>並び替え</span>
+      <select id="sortBy">
+        <option value="added">新着順</option>
+        <option value="artist">アーティスト名順</option>
+        <option value="title">タイトル順</option>
+        <option value="yearNew">発売年が新しい順</option>
+        <option value="yearOld">発売年が古い順</option>
+        <option value="priceHigh">価格が高い順</option>
+        <option value="priceLow">価格が安い順</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="result-row">
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <button type="button" class="clear-btn" id="clearFilters" hidden>絞り込みをリセット</button>
   </div>
 
   <div class="grid" id="grid"></div>
 
-  <div class="editnote">
-    <p>★ レコードを追加するには、<code>records.json</code> に1件分をコピー＆編集して足してください（ページの見た目はさわらなくてOK）。</p>
-    <p><code>title</code> / <code>artist</code> / <code>artistJa</code> / <code>year</code> / <code>label</code> / <code>genre</code> / <code>format</code> / <code>pressing</code> / <code>price</code> / <code>shop</code> / <code>shopArea</code> / <code>purchaseDate</code> / <code>note</code>（購入時の一言メモ）/ <code>highlight</code>（記事一覧に出す一言フック）/ <code>description</code>（本文の解説）</p>
+  <div class="shelf-note">
+    <p>この棚の盤は、すべて実際に店で手に取って買ったものばかりです。買った店と価格も含めて記録しているので、店ごとにたどる読み方もできます。</p>
+    <a href="shops.html">レコード店から探す →</a>
+    <a href="guides.html">音楽入門シリーズ →</a>
   </div>
 </main>
 
