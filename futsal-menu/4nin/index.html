@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 共有用のページ。リンクを知っている人は誰でも見られるが、検索結果には出さない -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="4人で体育館2時間回すフットサル練習メニューの時間割とコート図。ゴレイロがいなくてもでき、いるときのやり方も添えてある。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="4人練習メニュー">
+<meta property="og:description" content="4人で体育館2時間回すフットサル練習メニューの時間割とコート図。ゴレイロがいなくてもでき、いるときのやり方も添えてある。">
+<meta property="og:url" content="https://weekendclub.github.io/futsal-menu/4nin/">
+<title>4人練習メニュー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f3ec,#141110);--card:light-dark(#fffdf8,#211c19);--ink:light-dark(#1a1613,#f4efe7);
+  --soft:light-dark(#5b5149,#c9bfb3);--line:light-dark(rgba(26,22,19,.12),rgba(255,255,255,.14));
+  --tint:light-dark(#fff6d6,#2c2514);--red:#d4202a;--gold:#f4c01e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.1;margin:0}
+a{color:inherit}
+
+.hero{background:linear-gradient(160deg,#221d1a,#100d0b);color:#fff;
+  margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero p{color:rgba(255,255,255,.78);margin:.6em 0 0;max-width:62ch}
+.hero .alt{font-size:14px;margin-top:.8em}.hero .alt a{color:#ffd94a}
+.tl{margin-top:26px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:12px;align-items:center}
+.row b{font-weight:700;font-size:15px}.row small{color:rgba(255,255,255,.6);font-size:13px;margin-right:.5em}
+.bar{height:14px;background:rgba(255,255,255,.08);border-radius:7px;position:relative}
+.bar i{position:absolute;top:0;bottom:0;left:calc(var(--s)*1%);width:calc(var(--d)*1%);border-radius:7px;background:var(--red)}
+.row.w i{background:var(--gold)}.row.c i{background:#8a7f75}.row.w b{color:var(--gold)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 20px;display:grid;gap:12px;align-content:start}
+.card h2{font-size:24px}
+.card .t{color:var(--red);font-weight:900;font-size:14px}
+.card svg{width:100%;height:auto;display:block;border-radius:12px}
+.card dl{margin:0;display:grid;gap:8px}
+.card dt{font-weight:900;font-size:14px;color:var(--soft)}
+.card dd{margin:0}
+.card .gk{background:var(--tint);border-radius:10px;padding:8px 12px}
+.card .gk dt{color:var(--ink)}
+.how{font-size:14px;color:var(--soft);margin:0}
+ul{margin:0;padding-left:1.2em}li{margin:.2em 0}
+.note{border-left:4px solid var(--gold);padding-left:12px;margin:0}
+svg text{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1613"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d4202a"/></marker>
+  </defs>
+</svg>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>4人練習メニュー</h1>
+    <p>4人で、体育館で2時間。ゴレイロがいなくても回せる形にしてある。ゴレイロがいるときは、各メニューの黄色い欄のやり方に変える。2対1や2対2は「動いたら同じくらい休む」で回して、給水を2回はさむ。</p>
+    <p class="alt">3人のときは <a href="../3nin/">3人版</a></p>
+    <div class="tl">
+      <div class="row c"><b><small>0〜15分</small>アップ</b><div class="bar"><i style="--s:0;--d:12.5"></i></div></div>
+      <div class="row"><b><small>15〜25分</small>ダイヤのパス回し</b><div class="bar"><i style="--s:12.5;--d:8.33"></i></div></div>
+      <div class="row"><b><small>25〜40分</small>鳥かご 3対1</b><div class="bar"><i style="--s:20.83;--d:12.5"></i></div></div>
+      <div class="row w"><b><small>40〜45分</small>給水</b><div class="bar"><i style="--s:33.33;--d:4.17"></i></div></div>
+      <div class="row"><b><small>45〜60分</small>前プレ回避 3対1</b><div class="bar"><i style="--s:37.5;--d:12.5"></i></div></div>
+      <div class="row"><b><small>60〜75分</small>2対1＋戻り1人</b><div class="bar"><i style="--s:50;--d:12.5"></i></div></div>
+      <div class="row w"><b><small>75〜80分</small>給水</b><div class="bar"><i style="--s:62.5;--d:4.17"></i></div></div>
+      <div class="row"><b><small>80〜95分</small>2対2 ミニゲーム</b><div class="bar"><i style="--s:66.67;--d:12.5"></i></div></div>
+      <div class="row"><b><small>95〜110分</small>シュート・キックイン</b><div class="bar"><i style="--s:79.17;--d:12.5"></i></div></div>
+      <div class="row c"><b><small>110〜120分</small>クールダウン・振り返り</b><div class="bar"><i style="--s:91.67;--d:8.33"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid">
+
+    <!-- ダイヤのパス回し -->
+    <article class="card" id="d1">
+      <span class="t">15〜25分</span>
+      <h2>ダイヤのパス回し</h2>
+      <p class="how">図の線：実線＝パス、赤い波線＝ドリブル、点線＝走る、赤い太線＝シュート</p>
+      <svg viewBox="0 0 400 250" role="img" aria-label="フィクソ、アラ2人、ピヴォで3-1のひし形を作り、パスを出したら次の場所へ動きながら回す図">
+        <rect width="400" height="250" rx="14" fill="#ecd3a5"/>
+        <rect x="12" y="12" width="376" height="226" rx="6" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <path d="M96,118 Q130,74 178,58" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M218,58 Q266,74 296,112" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M296,138 Q266,176 218,192" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M178,192 Q130,176 98,136" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M96,104 Q120,40 172,34" fill="none" stroke="#1a1613" stroke-width="2.5" stroke-dasharray="6 6" opacity=".6" marker-end="url(#ak)"/>
+        <g font-size="16" text-anchor="middle">
+          <circle cx="80" cy="125" r="17" fill="#d4202a"/><text x="80" y="131" fill="#fff">フ</text>
+          <circle cx="198" cy="52" r="17" fill="#d4202a"/><text x="198" y="58" fill="#fff">ア</text>
+          <circle cx="198" cy="198" r="17" fill="#d4202a"/><text x="198" y="204" fill="#fff">ア</text>
+          <circle cx="316" cy="125" r="17" fill="#d4202a"/><text x="316" y="131" fill="#fff">ピ</text>
+          <g font-size="14" fill="#1a1613"><text x="126" y="98">①</text><text x="270" y="98">②</text><text x="270" y="166">③</text><text x="126" y="166">④</text></g>
+          <text x="50" y="52" fill="#5b5149" font-size="13">出したら</text>
+          <text x="50" y="68" fill="#5b5149" font-size="13">動く</text>
+          <text x="198" y="130" fill="#5b5149" font-size="14">2タッチで回す</text>
+        </g>
+      </svg>
+      <dl>
+        <div><dt>やり方</dt><dd>フィクソ、アラ2人、ピヴォで3-1のひし形を作ってパスを回す。2タッチまで。慣れたら、パスを出した人がパスの方向へ走って、受けた人の位置と入れ替わる。</dd></div>
+        <div><dt>ポイント</dt><dd>半身で受けて、次に出す方向へ体を開く。逆回りも同じだけやる。</dd></div>
+        <div class="gk"><dt>ゴレイロがいるとき</dt><dd>ゴレイロが一番後ろに入って、フィールドの3人はアラ2か所とピヴォの位置へ。ゴレイロに戻したら、次は逆サイドへ出す。ゴレイロを使うのは1周に1回。</dd></div>
+      </dl>
+    </article>
+
+    <!-- 鳥かご 3対1 -->
+    <article class="card" id="d2">
+      <span class="t">25〜40分</span>
+      <h2>鳥かご 3対1</h2>
+      <svg viewBox="0 0 400 250" role="img" aria-label="8メートル四方で3人がパスを回し1人が奪いに行く図。ボールを持つ人の両側に斜めのパスコースを作る">
+        <rect width="400" height="250" rx="14" fill="#ecd3a5"/>
+        <rect x="90" y="20" width="220" height="210" fill="none" stroke="#fffdf8" stroke-width="3" stroke-dasharray="10 7"/>
+        <path d="M128,186 Q120,120 128,74" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M150,198 Q210,214 266,196" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M168,148 L150,170" fill="none" stroke="#221d1a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ak)"/>
+        <g font-size="16" text-anchor="middle">
+          <circle cx="130" cy="198" r="17" fill="#d4202a"/><text x="130" y="204" fill="#fff">攻</text>
+          <circle cx="148" cy="210" r="6" fill="#fff" stroke="#1a1613" stroke-width="2"/>
+          <circle cx="130" cy="58" r="17" fill="#d4202a"/><text x="130" y="64" fill="#fff">攻</text>
+          <circle cx="284" cy="196" r="17" fill="#d4202a"/><text x="284" y="202" fill="#fff">攻</text>
+          <circle cx="184" cy="130" r="17" fill="#221d1a"/><text x="184" y="136" fill="#fff">守</text>
+          <text x="60" y="130" fill="#1a1613" font-size="14">左に</text>
+          <text x="60" y="150" fill="#1a1613" font-size="14">1本</text>
+          <text x="214" y="244" fill="#1a1613" font-size="14">右に1本</text>
+          <text x="262" y="110" fill="#5b5149" font-size="14">8m四方</text>
+        </g>
+      </svg>
+      <dl>
+        <div><dt>やり方</dt><dd>3人でパスを回し、1人が奪いに行く。2タッチまで。10本つながったら1点。守備が奪ったら、ミスした人と交代。</dd></div>
+        <div><dt>ポイント</dt><dd>ボールを持つ人の両側に、斜めのパスコースを1本ずつ作る。相手の真後ろ（影）には立たない。</dd></div>
+        <div class="gk"><dt>ゴレイロがいるとき</dt><dd>ゴレイロも回す側に入る（ゴレイロとフィールド2人で3対1）。守備はフィールドの3人で交代。ゴレイロの足元の練習になる。</dd></div>
+      </dl>
+    </article>
+
+    <!-- 前プレ回避 3対1 -->
+    <article class="card" id="d3">
+      <span class="t">45〜60分</span>
+      <h2>前プレ回避 3対1</h2>
+      <svg viewBox="0 0 400 250" role="img" aria-label="フィクソが片方のアラに出し、守備が寄ってきたらフィクソに戻し、空いた逆のアラへ振ってハーフラインをドリブルで越える図">
+        <rect width="400" height="250" rx="14" fill="#ecd3a5"/>
+        <rect x="12" y="12" width="376" height="226" rx="6" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <path d="M12,52 A74,74 0 0 1 12,198" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <line x1="306" y1="12" x2="306" y2="238" stroke="#d4202a" stroke-width="6"/>
+        <path d="M90,110 Q104,52 176,46" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M164,122 L180,98" fill="none" stroke="#221d1a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ak)"/>
+        <path d="M182,62 L100,124" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M92,140 Q108,198 176,204" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M216,200 q11,-10 22,0 t22,0 t22,0 t18,-2" fill="none" stroke="#d4202a" stroke-width="3" marker-end="url(#ar)"/>
+        <g font-size="16" text-anchor="middle">
+          <circle cx="78" cy="125" r="17" fill="#d4202a"/><text x="78" y="131" fill="#fff">フ</text>
+          <circle cx="196" cy="50" r="17" fill="#d4202a"/><text x="196" y="56" fill="#fff">ア</text>
+          <circle cx="196" cy="200" r="17" fill="#d4202a"/><text x="196" y="206" fill="#fff">ア</text>
+          <circle cx="156" cy="138" r="17" fill="#221d1a"/><text x="156" y="144" fill="#fff">守</text>
+          <g font-size="12" fill="#1a1613">
+            <circle cx="110" cy="72" r="10" fill="#fffdf8" stroke="#1a1613" stroke-width="2"/><text x="110" y="76">1</text>
+            <circle cx="141" cy="93" r="10" fill="#fffdf8" stroke="#1a1613" stroke-width="2"/><text x="141" y="97">2</text>
+            <circle cx="113" cy="178" r="10" fill="#fffdf8" stroke="#1a1613" stroke-width="2"/><text x="113" y="182">3</text>
+          </g>
+          <text x="196" y="126" fill="#1a1613" font-size="14" text-anchor="start">寄ってきたら</text>
+          <text x="146" y="223" fill="#1a1613" font-size="14">逆へ</text>
+          <text x="352" y="118" fill="#b0151f" font-size="14">ハーフライン</text>
+          <text x="352" y="138" fill="#b0151f" font-size="14">越えたら成功</text>
+        </g>
+      </svg>
+      <dl>
+        <div><dt>やり方</dt><dd>ハーフコートで、後ろの3人（フィクソとアラ2人）が攻撃、残りの1人がプレス役。フィクソの足元からスタートして、ハーフラインをドリブルかパスで越えたら成功。奪われたら、プレス役がそのままシュートを狙う。3本ごとにプレス役を交代。慣れたら「5秒以内に越える」を足す。</dd></div>
+        <div><dt>ポイント</dt><dd>図の順番が基本形。①アラへ出す → 守備が寄ってきたら ②フィクソに戻す → ③空いた逆のアラへ。三角形の立ち位置で、離れて、半身で受ける。</dd></div>
+        <div class="gk"><dt>ゴレイロがいるとき</dt><dd>攻撃をゴレイロとフィールド2人にして、フィールドの選手からスタート。ゴレイロに戻せるのは1回だけ（ゴレイロが一度ボールを出したら、相手が触るまで自陣では受け直せない）。ゴレイロが自陣で持てるのは4秒まで。</dd></div>
+      </dl>
+    </article>
+
+    <!-- 2対1＋戻り1人 -->
+    <article class="card" id="d4">
+      <span class="t">60〜75分</span>
+      <h2>2対1＋戻り1人</h2>
+      <svg viewBox="0 0 400 250" role="img" aria-label="ボールを持った攻撃がドリブルで運び、守備が寄せたら前へ走る味方にパスしてシュート。後ろから1人が2秒遅れて戻ってくる図">
+        <rect width="400" height="250" rx="14" fill="#ecd3a5"/>
+        <rect x="12" y="12" width="376" height="226" rx="6" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <path d="M388,52 A74,74 0 0 0 388,198" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <rect x="380" y="100" width="12" height="50" fill="#fffdf8"/>
+        <path d="M116,80 q11,-10 22,0 t22,2 t22,4 t20,8" fill="none" stroke="#d4202a" stroke-width="3" marker-end="url(#ar)"/>
+        <path d="M114,198 Q170,204 226,200" fill="none" stroke="#1a1613" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#ak)"/>
+        <path d="M212,106 Q234,150 242,184" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M254,190 Q322,182 372,132" fill="none" stroke="#d4202a" stroke-width="4" marker-end="url(#ar)"/>
+        <path d="M54,140 Q110,148 164,142" fill="none" stroke="#221d1a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ak)"/>
+        <g font-size="16" text-anchor="middle">
+          <circle cx="96" cy="80" r="17" fill="#d4202a"/><text x="96" y="86" fill="#fff">攻</text>
+          <circle cx="114" cy="94" r="6" fill="#fff" stroke="#1a1613" stroke-width="2"/>
+          <circle cx="96" cy="198" r="17" fill="#d4202a"/><text x="96" y="204" fill="#fff">攻</text>
+          <circle cx="284" cy="110" r="17" fill="#221d1a"/><text x="284" y="116" fill="#fff">守</text>
+          <circle cx="36" cy="140" r="17" fill="#221d1a"/><text x="36" y="146" fill="#fff">戻</text>
+          <text x="104" y="126" fill="#5b5149" font-size="13">2秒後に追う</text>
+          <text x="160" y="46" fill="#1a1613" font-size="14">来なければドリブル</text>
+          <text x="250" y="150" fill="#1a1613" font-size="14" text-anchor="start">寄せたらパス</text>
+          <text x="170" y="228" fill="#1a1613" font-size="13">前へ走る</text>
+          <text x="306" y="226" fill="#b0151f" font-size="14">戻る前にシュート</text>
+        </g>
+      </svg>
+      <dl>
+        <div><dt>やり方</dt><dd>攻撃2人、守備1人でスタート。4人目は攻撃の後ろから、2秒遅れて守備に戻る。追いつかれる前にシュートまで行く。ゴールは本物でも、コーン2本でもいい。1本ごとに役割を回す。</dd></div>
+        <div><dt>ポイント</dt><dd>守備が寄せたらパス、来なければドリブル。迷っている時間はない。戻る人は、パスコースを消しながら戻る。</dd></div>
+        <div class="gk"><dt>ゴレイロがいるとき</dt><dd>2対1＋ゴレイロにする（戻り役はなし）。シュートはゴレイロの動きを見て、逆を突く。</dd></div>
+      </dl>
+    </article>
+
+    <!-- 2対2 ミニゲーム -->
+    <article class="card" id="d5">
+      <span class="t">80〜95分</span>
+      <h2>2対2 ミニゲーム</h2>
+      <svg viewBox="0 0 400 250" role="img" aria-label="両端にコーンの小さいゴールを置いた2対2。パスを出した人が守備の背後へ走り、返しのパスを受けてシュートする図">
+        <rect width="400" height="250" rx="14" fill="#ecd3a5"/>
+        <rect x="30" y="20" width="340" height="202" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <g fill="#f4c01e" stroke="#cf9b00" stroke-width="2">
+          <path d="M30,90 l-9,16 h18 z"/><path d="M30,136 l-9,16 h18 z"/>
+          <path d="M370,90 l-9,16 h18 z"/><path d="M370,136 l-9,16 h18 z"/>
+        </g>
+        <path d="M116,108 Q150,64 192,60" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M112,136 Q196,206 296,182" fill="none" stroke="#1a1613" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#ak)"/>
+        <path d="M224,78 Q260,122 290,166" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M306,168 Q340,150 362,126" fill="none" stroke="#d4202a" stroke-width="4" marker-end="url(#ar)"/>
+        <g font-size="16" text-anchor="middle">
+          <circle cx="100" cy="120" r="17" fill="#d4202a"/><text x="100" y="126" fill="#fff">攻</text>
+          <circle cx="210" cy="60" r="17" fill="#d4202a"/><text x="210" y="66" fill="#fff">攻</text>
+          <circle cx="266" cy="72" r="17" fill="#221d1a"/><text x="266" y="78" fill="#fff">守</text>
+          <circle cx="170" cy="132" r="17" fill="#221d1a"/><text x="170" y="138" fill="#fff">守</text>
+          <text x="190" y="212" fill="#1a1613" font-size="13">出したら背後へ</text>
+          <text x="292" y="124" fill="#1a1613" font-size="13" text-anchor="start">返す</text>
+          <text x="200" y="243" fill="#5b5149" font-size="13">ゴールはコーン2本（低いシュートだけ）</text>
+        </g>
+      </svg>
+      <dl>
+        <div><dt>やり方</dt><dd>両端にコーン2本で小さいゴールを作り、2対2。1分ゲームして1分休む、を6本くらい。コーンの間を、低いシュートで通したら1点。</dd></div>
+        <div><dt>ポイント</dt><dd>ボールを持っていない人は、斜め後ろで支えるか、相手の背後へ走る。取られたら、すぐ守備に切り替える。</dd></div>
+        <div class="gk"><dt>ゴレイロがいるとき</dt><dd>片方を本物のゴールにしてゴレイロが入る。攻撃2人対、守備1人＋ゴレイロ。守備側が奪ったら、ゴレイロも使って反対側のコーンゴールへ攻め返す。</dd></div>
+      </dl>
+    </article>
+
+    <!-- シュート・キックイン -->
+    <article class="card" id="d6">
+      <span class="t">95〜110分</span>
+      <h2>シュート・キックイン</h2>
+      <svg viewBox="0 0 400 250" role="img" aria-label="横からのパスを走りこんでダイレクトでシュートし、パスを出した人はこぼれ球へ、3人目はファーへ詰める図。ゴールには交代で1人入る">
+        <rect width="400" height="250" rx="14" fill="#ecd3a5"/>
+        <rect x="12" y="12" width="376" height="226" rx="6" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <path d="M388,52 A74,74 0 0 0 388,198" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <rect x="380" y="100" width="12" height="50" fill="#fffdf8"/>
+        <path d="M228,54 Q222,100 210,132" fill="none" stroke="#1a1613" stroke-width="3" marker-end="url(#ak)"/>
+        <path d="M114,166 Q150,156 190,148" fill="none" stroke="#1a1613" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#ak)"/>
+        <path d="M214,146 Q300,136 374,104" fill="none" stroke="#d4202a" stroke-width="4" marker-end="url(#ar)"/>
+        <path d="M250,46 Q318,50 336,90" fill="none" stroke="#1a1613" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#ak)"/>
+        <path d="M134,216 Q260,226 340,172" fill="none" stroke="#1a1613" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#ak)"/>
+        <g font-size="16" text-anchor="middle">
+          <circle cx="232" cy="36" r="17" fill="#d4202a"/><text x="232" y="42" fill="#fff">出</text>
+          <circle cx="96" cy="170" r="17" fill="#d4202a"/><text x="96" y="176" fill="#fff">打</text>
+          <circle cx="118" cy="216" r="15" fill="#d4202a"/><text x="118" y="221" fill="#fff" font-size="14">詰</text>
+          <circle cx="370" cy="140" r="17" fill="#f4c01e"/><text x="370" y="145" fill="#1a1613" font-size="13">GK</text>
+          <text x="200" y="126" fill="#1a1613" font-size="13" text-anchor="end">走りこんでダイレクト</text>
+          <text x="276" y="33" fill="#1a1613" font-size="13" text-anchor="start">こぼれ球へ</text>
+          <text x="304" y="226" fill="#1a1613" font-size="13" text-anchor="start">ファーへ</text>
+        </g>
+      </svg>
+      <dl>
+        <div><dt>やり方</dt><dd>1人がゴールに入る（5本ごとに交代）。横からのパスを、走りこんでダイレクトでシュート。パスを出した人はこぼれ球に、3人目はファーに詰める。1本ごとに役割を回す。後半はキックインから、サインプレーも試す。</dd></div>
+        <div><dt>ポイント</dt><dd>シュートは枠の隅へ低く。こぼれ球まで終わらない。</dd></div>
+        <div class="gk"><dt>ゴレイロがいるとき</dt><dd>ゴールはゴレイロに任せて、フィールド3人でずっと回す。ゴレイロが疲れてきたら、給水を早めに入れる。</dd></div>
+      </dl>
+    </article>
+
+    <!-- アップとクールダウン -->
+    <article class="card" id="d7">
+      <span class="t">0〜15分／110〜120分</span>
+      <h2>アップとクールダウン</h2>
+      <dl>
+        <div><dt>アップ</dt><dd><ul><li>ジョグ、サイドステップ、スキップ</li><li>動かしながら伸ばす（足を振る、股関節を回す）</li><li>つま先立ちと片足立ちで、足首と膝にスイッチを入れる</li><li>軽いボールタッチ</li></ul></dd></div>
+        <div class="gk"><dt>ゴレイロがいるとき</dt><dd>ゴレイロはキャッチ、ステップ、低いボールの処理で準備して、最後の5分でフィールドの軽いシュートを受ける。</dd></div>
+        <div><dt>クールダウン・振り返り</dt><dd><ul><li>ふくらはぎ、もも、お尻を30秒ずつ伸ばす</li><li>1人ひとつずつ、「よかったこと」と「次の課題」を言う</li></ul></dd></div>
+      </dl>
+      <p class="note">バドミントンやバレーのラインを区切りに使うと準備が楽。切り返しが多いので、足首と膝のテーピングを忘れずに。</p>
+    </article>
+
+  </div>
+</section>
+</body>
+</html>
