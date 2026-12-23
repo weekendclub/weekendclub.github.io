@@ -1,0 +1,23 @@
+# ============================================================
+#  bosconext.netlify.app の表示先（Netlify だけが読む設定ファイル）
+#
+#  BOSCO NEXT のサイトは別リポジトリ（weekendclub/bosconext）に移りましたが、
+#  Netlify は今もこのリポジトリにつながっています。
+#  そのため bosconext.netlify.app を開いた人には、新しいサイト
+#  （編集画面 /admin/ を含む）を取り寄せて表示します。
+#
+#  ・weekendclub.github.io の表示には影響しません
+#  ・Netlify の連携先を weekendclub/bosconext に変えたら、このファイルは不要です
+# ============================================================
+
+# 移転前のURL（/bosconext/admin/ など）は、新しい場所へ移動
+/bosconext/*  /:splat  302!
+
+# トップと編集画面は index.html まで書く。
+# 省くと GitHub Pages のURLへ飛ばされることがあり、
+# 編集画面では行ったり来たりの繰り返しになるおそれがある
+/       https://weekendclub.github.io/bosconext/index.html        200!
+/admin  https://weekendclub.github.io/bosconext/admin/index.html  200!
+
+# それ以外も、すべて新しいサイトの内容を表示
+/*  https://weekendclub.github.io/bosconext/:splat  200!
