@@ -21,7 +21,7 @@ function shopCardHtml(shop, records){
   return (
     '<div class="shop-card">' +
       '<h3>📍 '+escHtml(shop)+'</h3>' +
-      (area ? '<p style="margin:-8px 0 14px;font-size:12px;color:var(--ink3)">'+escHtml(area)+'</p>' : '') +
+      (area ? '<p class="shop-area">'+escHtml(area)+'</p>' : '') +
       '<div class="shop-stats">' +
         '<div><div class="n">'+records.length+'枚</div><div class="l">ここで買った盤</div></div>' +
         '<div><div class="n">'+ (withPrice.length ? yen(total) : "―") +'</div><div class="l">合計金額</div></div>' +
