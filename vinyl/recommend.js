@@ -1,8 +1,8 @@
 /* ============================================================
    レコード棚 - おすすめページ（recommend.html）
    recommendations.json のおすすめを、起点になった所蔵盤ごとに
-   グルーピングして表示する。各おすすめは試聴プレイヤー
-   （common.js の playRecordPreview）でそのまま聴ける。
+   グルーピングして表示する。各おすすめは画面下の
+   Spotify プレーヤー（common.js の openPlayer）でそのまま聴ける。
    ============================================================ */
 renderNav("recommend.html");
 renderFooter();
@@ -20,12 +20,12 @@ function recCardHtml(rec){
         '<h3 class="pc-title">'+escHtml(rec.title)+'</h3>' +
         '<p class="pc-byline">'+escHtml(rec.artist)+'</p>' +
         '<p class="pc-excerpt">'+escHtml(rec.reason)+'</p>' +
-        '<p class="listen-status" id="st-'+escHtml(rec.id)+'"></p>' +
+        (rec.spotify ? '' : '<p class="listen-note sub">'+escHtml(rec.spotifyNote)+'</p>') +
         '<div class="pc-foot">' +
-          '<button type="button" class="listen-btn" data-listen="'+escHtml(rec.id)+'">▶ 試聴</button>' +
+          listenBtnHtml(rec) +
           '<span style="display:flex;gap:12px;align-items:center">' +
-            '<a class="readmore" href="'+lu.youtube+'" target="_blank" rel="noopener">YouTube</a>' +
-            '<a class="readmore" href="'+lu.spotify+'" target="_blank" rel="noopener">Spotify</a>' +
+            (rec.spotify ? extLink(lu.spotify, "Spotify", "readmore") + extLink(lu.youtube, "YouTube", "readmore")
+                         : extLink(lu.apple, "Apple Music", "readmore")) +
           '</span>' +
         '</div>' +
       '</div>' +
@@ -66,7 +66,7 @@ function renderRecommendations(recs, owned){
 }
 
 function bootRecommend(){
-  fetch("recommendations.json")
+  fetch("recommendations.json", {cache: "no-cache"})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(d){
       var recs = (d && d.recommendations) || [];
@@ -81,25 +81,7 @@ function bootRecommend(){
         '<p class="empty">おすすめの読み込みに失敗しました。</p>';
     });
 
-  /* 試聴ボタン：おすすめ盤も所蔵盤と同じプレイヤーで聴ける */
-  function resetBtns(){
-    Array.prototype.forEach.call(document.querySelectorAll("[data-listen]"), function(b){
-      b.classList.remove("loading");
-      if(b.getAttribute("data-label")) b.textContent = b.getAttribute("data-label");
-    });
-  }
-  window.onPreviewTracksLoaded = resetBtns;
-  window.onPreviewNotFound = resetBtns;
-  document.addEventListener("click", function(e){
-    var btn = e.target.closest ? e.target.closest("[data-listen]") : null;
-    if(!btn) return;
-    var rec = REC_BY_ID[btn.getAttribute("data-listen")];
-    if(!rec) return;
-    btn.setAttribute("data-label", btn.textContent);
-    btn.classList.add("loading");
-    btn.textContent = "探しています…";
-    playRecordPreview(rec, document.getElementById("st-" + rec.id));
-  });
+  bindListenButtons(function(id){ return REC_BY_ID[id]; });
 }
 
 bootRecommend();

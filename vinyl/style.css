@@ -73,10 +73,10 @@ h1,h2,h3{
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px;}
 
 /* 文章の中のリンクは、色だけに頼らず下線でも分かるように */
-.art-body a, .guide p a, .about p a, .listen-status a, .shelf-note a, .note-box a{
+.art-body a, .guide p a, .about p a, .listen-note a, .shelf-note a, .note-box a{
   text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.24em;
 }
-.art-body a:hover, .guide p a:hover, .about p a:hover, .listen-status a:hover, .shelf-note a:hover{text-decoration-thickness:2px;}
+.art-body a:hover, .guide p a:hover, .about p a:hover, .listen-note a:hover, .shelf-note a:hover{text-decoration-thickness:2px;}
 
 ::selection{background: #f4dfb2; color: var(--ink);}
 
@@ -88,7 +88,7 @@ h1,h2,h3{
 }
 .skip:focus{top:0;}
 :focus-visible{outline:3px solid var(--gold); outline-offset:2px; border-radius:4px;}
-.pc > a:focus-visible, .tl-row:focus-visible{outline-offset:-4px;} /* 枠で切り抜かれる場所は内側に引く */
+.pc > a:focus-visible{outline-offset:-4px;} /* 枠で切り抜かれる場所は内側に引く */
 .sr-only{
   position:absolute; width:1px; height:1px; margin:-1px; padding:0;
   overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
@@ -606,91 +606,56 @@ a.gcard:hover{transform:translateY(-3px); border-color:var(--accent);}
   .rec-group .pc-excerpt{flex:none; max-width:44em;}
 }
 
-/* ---------- 試聴プレイヤー ---------- */
+/* ---------- 試聴（Spotify） ---------- */
 .listen-btn{
-  font-family:inherit; font-size:var(--t-note); font-weight:700; line-height:1.5; cursor:pointer;
+  display:inline-block; font-family:inherit; font-size:var(--t-note); font-weight:700; line-height:1.5; cursor:pointer;
   background:var(--card); border:1px solid var(--accent);
   color:var(--accent); padding:7px 16px; border-radius:999px; white-space:nowrap;
   transition:background .15s, color .15s;
 }
 .listen-btn:hover{ background:var(--accent); color:#fff; }
 .listen-btn.loading{ opacity:.7; pointer-events:none; }
-.listen-status{ font-size:var(--t-note); color:var(--ink2); margin:12px 0 0; line-height:1.75; text-wrap:pretty; }
-.listen-status:empty{ display:none; }
-.listen-status a{ font-weight:700; }
 
-body.has-player{ padding-bottom:112px; }
-.mini-player{
+/* 記事ページ：本文の前に置くプレーヤー */
+.listen{ margin:0 0 40px; }
+.listen-head{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin:0 0 12px; font-size:1.25rem; line-height:1.5; }
+.listen-head small{
+  font-family:var(--sans); font-size:var(--t-note); font-weight:700; letter-spacing:0;
+  color:var(--accent); background:var(--tint); padding:2px 12px; border-radius:999px;
+}
+.listen-note{ font-size:var(--t-sub); line-height:1.8; color:var(--ink2); margin:0 0 14px; max-width:52em; text-wrap:pretty; }
+.listen-note.sub{ font-size:var(--t-note); margin:10px 0 0; }
+.listen-note a{ font-weight:700; white-space:nowrap; }
+.spotify-frame{ display:block; width:100%; border:0; border-radius:12px; }
+
+/* 一覧・おすすめ：画面の下に出すプレーヤー */
+.player{
   position:fixed; left:50%; transform:translateX(-50%); bottom:14px; z-index:80;
-  width:min(1060px, calc(100vw - 24px));
-  display:flex; align-items:center; gap:16px;
-  background:var(--card); border:1px solid var(--line2); border-radius:16px;
-  padding:12px 18px; box-shadow:0 10px 34px rgba(28,27,26,.22);
+  width:min(680px, calc(100vw - 20px));
+  background:var(--card); border:1px solid var(--line2); border-radius:18px;
+  padding:6px 12px 12px; box-shadow:0 10px 34px rgba(28,27,26,.22);
 }
-.mini-player[hidden]{ display:none; }
-.mp-disc{
-  width:54px; height:54px; border-radius:50%; flex:none;
-  background: repeating-radial-gradient(circle at center, #121110 0 2px, #2f2d29 2px 4px);
-  background-size:cover; background-position:center;
-  display:flex; align-items:center; justify-content:center;
-  font-family:var(--serif); font-weight:800; color:#fff; font-size:18px;
-}
-.mp-disc.spinning{ animation: spin 6s linear infinite; }
-.mp-main{ flex:1; min-width:0; }
-.mp-title{
-  font-weight:700; font-size:1rem; line-height:1.5; color:var(--ink);
+.player[hidden]{ display:none; }
+.player-head{ display:flex; align-items:center; gap:12px; }
+.player-title{
+  flex:1; min-width:0; margin:0; font-size:var(--t-sub); font-weight:700; line-height:1.6;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
-.mp-sub{ font-size:var(--t-mini); line-height:1.6; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.mp-sub a{ color:var(--gold); font-weight:700; white-space:nowrap; text-decoration:underline; text-underline-offset:.24em; }
-.mp-bar{
-  height:8px; border-radius:999px; background:var(--line); margin-top:6px; cursor:pointer; overflow:hidden;
+.player-open{ font-size:var(--t-note); font-weight:700; white-space:nowrap; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.24em; }
+.player-close{
+  flex:none; width:44px; height:44px; margin-right:-8px; padding:0;
+  background:none; border:none; color:var(--ink2); font-size:24px; line-height:1; cursor:pointer;
 }
-.mp-bar span{ display:block; height:100%; width:0; background:var(--gold); border-radius:999px; }
-.mp-btns{ display:flex; align-items:center; gap:6px; flex:none; }
-.mp-btns button{
-  background:var(--card); border:1px solid var(--line2); color:var(--ink); cursor:pointer;
-  width:40px; height:40px; border-radius:50%; font-size:14px;
-}
-.mp-btns button:hover{ color:var(--gold); border-color:var(--gold); }
-.mp-btns .mp-play{
-  width:48px; height:48px; background:var(--ink); color:#fff; border-color:var(--ink); font-size:16px;
-}
-.mp-btns .mp-play:hover{ color:#fff; background:var(--gold); }
-.mp-open{ font-size:var(--t-mini); font-weight:700; white-space:nowrap; }
-.mp-close{
-  background:none; border:none; color:var(--ink2); font-size:22px; line-height:1; cursor:pointer; flex:none; padding:8px;
-}
-.mp-close:hover{ color:var(--ink); }
-
-/* 記事ページのトラックリスト */
-.tracklist{ margin:20px 0 42px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
-.tracklist h3{
-  margin:0; padding:14px 20px; font-size:var(--t-sub); line-height:1.6; color:var(--ink);
-  font-family:var(--sans); font-weight:700; letter-spacing:0;
-  background:var(--bg2); border-bottom:1px solid var(--line);
-  display:flex; justify-content:space-between; gap:4px 12px; flex-wrap:wrap;
-}
-.tracklist h3 a{ font-size:var(--t-note); }
-.tl-row{
-  display:flex; align-items:center; gap:14px; width:100%; text-align:left;
-  background:none; border:none; border-bottom:1px solid var(--line);
-  padding:11px 20px; cursor:pointer; font-family:inherit; font-weight:500; color:var(--ink);
-}
-.tl-row:last-child{ border-bottom:none; }
-.tl-row:hover{ background:var(--card2); }
-.tl-row .tl-no{ font-size:var(--t-note); color:var(--ink3); width:22px; flex:none; }
-.tl-row .tl-name{ flex:1; min-width:0; font-size:1rem; line-height:1.55; }
-.tl-row .tl-name small{ display:block; color:var(--ink3); font-size:var(--t-mini); }
-.tl-row .tl-dur{ font-size:var(--t-note); color:var(--ink3); flex:none; }
-.tl-row .tl-play{ color:var(--accent); font-size:14px; flex:none; }
-.tl-row.playing{ background:var(--tint); }
-.tl-row.playing .tl-name{ color:var(--accent); font-weight:700; }
+.player-close:hover{ color:var(--ink); }
+.player-msg{ margin:0 0 8px; font-size:var(--t-mini); line-height:1.65; color:var(--ink2); text-wrap:pretty; }
+.player-msg:empty{ display:none; }
+.player-embed{ height:152px; border-radius:12px; background:var(--bg2); overflow:hidden; }
+.player-embed iframe{ display:block; width:100%; border:0; }
 
 /* ---------- 印刷（記事を紙で読む） ---------- */
 @media print{
   body{background:#fff; color:#111;}
-  #site-nav, #site-footer, .progress, .share, .pn, .related, .turntable, .backlink, .breadcrumb, .mini-player, .tracklist{display:none !important;}
+  #site-nav, #site-footer, .progress, .share, .pn, .related, .turntable, .backlink, .breadcrumb, .player, .listen{display:none !important;}
   .art-body p, .guide p{color:#111;}
   .spec{position:static; border-color:#ccc; background:#fff;}
   .spec dd, .art-head h1{color:#111;}
@@ -710,16 +675,7 @@ body.has-player{ padding-bottom:112px; }
 @media (max-width: 640px){
   .feat-card{grid-template-columns:1fr; gap:20px; padding:22px;}
 
-  /* プレイヤー：曲名を読める幅を優先し、盤の絵は省く */
-  .mp-open, .mp-disc{ display:none; }
-  .mini-player{ gap:10px; padding:10px 8px 10px 16px; }
-  .mp-btns{ gap:4px; }
-  .mp-btns button{ width:38px; height:38px; }
-  .mp-btns .mp-play{ width:44px; height:44px; }
-  /* 試聴が見つからなかったときは、代わりのリンクを折り返して全部見せる */
-  .mini-player:has(.mp-sub a) .mp-btns, .mini-player:has(.mp-sub a) .mp-bar{ display:none; }
-  .mini-player:has(.mp-sub a) .mp-title, .mini-player:has(.mp-sub a) .mp-sub{ white-space:normal; }
-  .mini-player:has(.mp-sub a) .mp-sub{ line-height:2; }
+  .player{ bottom:10px; padding:4px 10px 10px; }
 }
 @media (max-width: 560px){
   html{scroll-padding-top:16px;}
