@@ -148,6 +148,7 @@ function renderFooter(){
        spotifyTall … true なら、記事ページで曲目が見やすい縦長にする
    - 記事ページ：本文の前にプレーヤーを置く（spotifySectionHtml）
    - 一覧・おすすめ：ボタンを押すと、画面の下に出して再生する（openPlayer）
+   - 入門・深掘りの名盤：HTML の data-spotify などに書く（ファイルの最後を参照）
    - Spotify にない盤：YouTube と Apple Music の検索リンクを出す
    ============================================================ */
 function listenUrls(r){
@@ -163,11 +164,13 @@ function extLink(url, label, cls){
   return '<a' + (cls ? ' class="'+cls+'"' : '') + ' href="'+url+'" target="_blank" rel="noopener">'+label+' ↗</a>';
 }
 
-/* 一覧カードに置くボタン。Spotify にない盤は YouTube の検索リンクにする */
+/* 試聴ボタン。Spotify にない盤は YouTube の検索リンクにする。
+   同じ「試聴」が並ぶので、読み上げ用に盤の名前も付ける */
 function listenBtnHtml(r, label){
   if(!r.spotify) return extLink(listenUrls(r).youtube, "YouTubeで探す", "listen-btn");
-  return '<button type="button" class="listen-btn" data-listen="'+escHtml(r.id)+'">▶ ' +
-    (r.spotifyAlt ? "試聴（別の演奏）" : (label || "試聴")) + '</button>';
+  var text = r.spotifyAlt ? "試聴（別の演奏）" : (label || "試聴");
+  return '<button type="button" class="listen-btn" data-listen="'+escHtml(r.id)+'"' +
+    ' aria-label="'+escHtml(r.title).replace(/"/g, "&quot;")+'：'+text+'">▶ ' + text + '</button>';
 }
 
 /* 記事ページに置くプレーヤー */
@@ -282,7 +285,7 @@ function openPlayer(rec, btn){
   player.btn = btn;
   player.ready = false;
   btn.classList.add("loading");
-  playerPart(".player-title").textContent = rec.title + " ─ " + rec.artist;
+  playerPart(".player-title").textContent = rec.title + (rec.artist ? " ─ " + rec.artist : "");
   playerPart(".player-open").href = listenUrls(rec).spotify;
   player.box.hidden = false;
   playerMessage("Spotifyのプレーヤーを読み込んでいます…");
@@ -325,3 +328,27 @@ function shareUrls(title, url){
     line: "https://social-plugins.line.me/lineit/share?url="+u
   };
 }
+
+/* 入門・深掘りページの名盤（.pick）に試聴ボタンを付ける。HTML 側に書くのは
+     data-spotify … アルバムID（空なら「配信なし」として YouTube の検索リンクにする）
+     data-note    … 演奏者や「何曲目か」などの補足（任意）
+     data-alt     … 紹介している盤とは別の演奏のときに付ける（任意） */
+(function(){
+  var picks = Array.prototype.map.call(document.querySelectorAll(".pick[data-spotify]"), function(el, i){
+    var rec = {
+      id: "pick-" + (i + 1),
+      title: el.querySelector("b").textContent.split("→").pop().trim(),   /* 「◯◯の次は → 盤名」の盤名だけ */
+      spotify: el.getAttribute("data-spotify"),
+      spotifyNote: el.getAttribute("data-note") || "",
+      spotifyAlt: el.hasAttribute("data-alt")
+    };
+    var row = document.createElement("div");
+    row.className = "pk-listen";
+    row.innerHTML = listenBtnHtml(rec) + (rec.spotifyNote ? '<span>'+escHtml(rec.spotifyNote)+'</span>' : '');
+    el.querySelector(".pk-body").appendChild(row);
+    return rec;
+  });
+  if(picks.length) bindListenButtons(function(id){
+    return picks.filter(function(x){ return x.id === id; })[0];
+  });
+})();

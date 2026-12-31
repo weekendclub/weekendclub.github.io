@@ -479,6 +479,8 @@ a.gcard:hover{transform:translateY(-3px); border-color:var(--accent);}
 .pick .pk-body b{font-size:1.0625rem; line-height:1.6; color:var(--ink); display:block; margin-bottom:1px;}
 .pick .pk-body .pk-comp{font-size:var(--t-note); color:var(--accent); font-weight:700; line-height:1.6; display:block; margin-bottom:6px;}
 .pick .pk-body p{font-size:var(--t-sub); color:var(--ink); margin:0; line-height:1.85;}
+.pk-listen{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:12px;}
+.pk-listen span{flex:1 1 15em; font-size:var(--t-note); line-height:1.65; color:var(--ink2); text-wrap:pretty;}
 
 /* ミニ辞典 */
 .terms{margin:0 0 1.6em;}
