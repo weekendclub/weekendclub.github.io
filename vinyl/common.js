@@ -118,6 +118,9 @@ function renderNav(activeUrl){
       '</a>' +
       '<nav class="nav-links" aria-label="サイト内メニュー">'+links+'</nav>' +
     '</div>';
+  /* スマホではメニューが横スクロールになるので、いま居るページを見える位置に出す */
+  var cur = el.querySelector(".nav-links .active");
+  if(cur) cur.parentNode.scrollLeft = cur.offsetLeft - cur.parentNode.offsetLeft - 20;
 }
 
 function renderFooter(){

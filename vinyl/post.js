@@ -22,7 +22,7 @@ function relatedCardHtml(r){
   var url = "post.html?id=" + encodeURIComponent(r.id);
   return (
     '<article class="pc" data-theme="'+escHtml(r.theme)+'">' +
-      '<a href="'+url+'">'+coverHtml(r)+'</a>' +
+      '<a href="'+url+'" aria-label="'+escHtml(r.title)+' の記事を読む">'+coverHtml(r)+'</a>' +
       '<div class="pc-body">' +
         '<h2 class="pc-title"><a href="'+url+'">'+escHtml(r.title)+'</a></h2>' +
         '<p class="pc-byline">'+escHtml(r.artist)+'</p>' +

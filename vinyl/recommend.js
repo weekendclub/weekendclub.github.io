@@ -13,7 +13,7 @@ function recCardHtml(rec){
   var lu = listenUrls(rec);
   return (
     '<article class="pc" data-theme="'+escHtml(rec.theme)+'">' +
-      '<div style="padding:18px 18px 0">'+coverHtml(rec)+'</div>' +
+      '<div>'+coverHtml(rec)+'</div>' +
       '<div class="pc-body">' +
         '<div class="pc-tags"><span class="pill acc">'+escHtml(rec.tag || "おすすめ")+'</span>' +
           (rec.year ? '<span class="pill">'+escHtml(rec.year)+'年</span>' : '') + '</div>' +
