@@ -109,7 +109,7 @@ function renderFeatured(r){
           '<p class="feat-byline">'+escHtml(r.artist)+(metaLine(r) ? ' ・ '+escHtml(metaLine(r)) : '')+'</p>' +
           (r.highlight ? '<p class="feat-quote">'+escHtml(r.highlight)+'</p>' : '') +
           '<div class="feat-foot">' + shopPill +
-            '<button type="button" class="listen-btn" data-listen="'+escHtml(r.id)+'">▶ この盤を試聴</button>' +
+            listenBtnHtml(r, "Spotifyで試聴") +
             '<a class="btn acc" href="'+url+'">記事を読む</a>' +
           '</div>' +
         '</div>' +
@@ -133,7 +133,7 @@ function postCardHtml(r){
         '<h2 class="pc-title"><a href="'+url+'">'+escHtml(r.title)+'</a></h2>' +
         '<p class="pc-byline">'+escHtml(r.artist)+(metaLine(r) ? ' ・ '+escHtml(metaLine(r)) : '')+'</p>' +
         '<p class="pc-excerpt">'+escHtml(excerpt)+'</p>' +
-        '<div class="pc-foot">'+priceBadge+'<span style="display:flex;gap:12px;align-items:center"><button type="button" class="listen-btn" data-listen="'+escHtml(r.id)+'">▶ 試聴</button><a class="readmore" href="'+url+'">読む →</a></span></div>' +
+        '<div class="pc-foot">'+priceBadge+'<span style="display:flex;gap:12px;align-items:center">'+listenBtnHtml(r)+'<a class="readmore" href="'+url+'">読む →</a></span></div>' +
       '</div>' +
     '</article>'
   );
@@ -253,24 +253,8 @@ function boot(records){
     location.href = "post.html?id=" + encodeURIComponent(r.id);
   });
 
-  /* 試聴ボタン（カード・特集共通）：選んだ盤のプレビューを下部プレイヤーで再生 */
-  function resetListenButtons(){
-    Array.prototype.forEach.call(document.querySelectorAll("[data-listen]"), function(b){
-      b.classList.remove("loading");
-      if(b.getAttribute("data-label")) b.textContent = b.getAttribute("data-label");
-    });
-  }
-  window.onPreviewTracksLoaded = resetListenButtons;
-  window.onPreviewNotFound = resetListenButtons;
-  document.addEventListener("click", function(e){
-    var btn = e.target.closest ? e.target.closest("[data-listen]") : null;
-    if(!btn) return;
-    var rec = ALL_RECORDS.filter(function(x){ return x.id === btn.getAttribute("data-listen"); })[0];
-    if(!rec) return;
-    btn.setAttribute("data-label", btn.textContent);
-    btn.classList.add("loading");
-    btn.textContent = "探しています…";
-    playRecordPreview(rec, null);
+  bindListenButtons(function(id){
+    return ALL_RECORDS.filter(function(x){ return x.id === id; })[0];
   });
 }
 
